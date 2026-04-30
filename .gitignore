@@ -1,0 +1,125 @@
+# --- Secretos y entorno local (nunca subir) ---
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+secrets/
+credentials.json
+service-account*.json
+
+# --- Entornos virtuales Python ---
+venv/
+.venv/
+env/
+ENV/
+
+# --- Bytecode y artefactos de build ---
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+share/python-wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+pip-log.txt
+pip-delete-this-directory.txt
+
+# --- Gestores de paquetes ---
+.pdm.toml
+.pdm-python
+.pdm-build/
+__pypackages__/
+
+# --- Tests y cobertura ---
+.tox/
+.nox/
+.pytest_cache/
+.mypy_cache/
+.dmypy.json
+dmypy.json
+.pyre/
+.pytype/
+coverage.xml
+*.cover
+*.py,cover
+.hypothesis/
+.cache/
+nosetests.xml
+htmlcov/
+*.mo
+*.pot
+
+# --- Linters / formatters ---
+.ruff_cache/
+
+# --- Jupyter ---
+.ipynb_checkpoints/
+
+# --- Herramientas y datos locales del proyecto JARVIS ---
+# Bases vectoriales / RAG (cuando existan)
+chroma/
+.chroma/
+*.sqlite3-journal
+
+# Modelos o caches de voz pesados (descomenta si aplica)
+# models/
+# whisper_cache/
+# piper_voices/
+
+# --- Logs y temporales ---
+*.log
+logs/
+tmp/
+temp/
+*.tmp
+*.temp
+*.bak
+*.swp
+*.swo
+*~
+
+# --- Sistema operativo ---
+.DS_Store
+.AppleDouble
+.LSOverride
+Thumbs.db
+Thumbs.db:encryptable
+ehthumbs.db
+ehthumbs_vista.db
+Desktop.ini
+$RECYCLE.BIN/
+
+# --- IDEs y editores ---
+.idea/
+*.sublime-project
+*.sublime-workspace
+.project
+.pydevproject
+.settings/
+*.code-workspace
+
+# VS Code: carpeta local; si compartís ajustes, usa ! para excepciones concretas
+.vscode/*
+!.vscode/extensions.json
+
+# Cursor (descomenta si las reglas/skills son solo tuyas)
+# .cursor/
+
+# --- Windows / WSL artefactos ---
+*.stackdump
