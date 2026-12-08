@@ -1,7 +1,7 @@
 """
 Agente de razonamiento: clasifica intención y, si aplica, elige herramienta y parámetros en JSON.
 
-La decisión estructurada se obtiene con MODEL_BRAIN (mejor adherencia a esquemas JSON).
+Usa el mismo modelo Ollama que el chat cuando están unificados (p. ej. llama3.2:3b).
 """
 
 from __future__ import annotations
@@ -11,7 +11,10 @@ from dataclasses import dataclass
 from enum import Enum
 from typing import Any
 
-from brain.llm_handler import JarvisBrain
+from brain.llm_handler import JARVIS_IDENTITY, JarvisBrain
+from config.jarvis_logging import get_jarvis_logger
+
+_LOG = get_jarvis_logger()
 
 
 class RouteIntent(str, Enum):
@@ -21,7 +24,9 @@ class RouteIntent(str, Enum):
     CONVERSATION = "conversation"
 
 
-_ROUTER_SYSTEM_PROMPT = """Eres el módulo de razonamiento de JARVIS. Analizas el mensaje del usuario y respondes SOLO con un objeto JSON válido (sin markdown, sin texto antes ni después).
+_ROUTER_SYSTEM_PROMPT = JARVIS_IDENTITY + """
+
+Eres el módulo de razonamiento de JARVIS. Analizas el mensaje del usuario y respondes SOLO con un objeto JSON válido (sin markdown, sin texto antes ni después).
 
 Esquema obligatorio:
 {
@@ -133,13 +138,49 @@ def _normalize_decision(data: dict[str, Any]) -> RouterDecision:
     )
 
 
-def analyze_user_message(user_text: str, reasoning_brain: JarvisBrain) -> RouterDecision:
+def analyze_user_message(
+    user_text: str,
+    reasoning_brain: JarvisBrain,
+    history_context: str | None = None,
+    *,
+    echo_metrics_console: bool = True,
+) -> RouterDecision:
     """
     Usa el cerebro (MODEL_BRAIN) para clasificar intención y herramienta en JSON estructurado.
+
+    ``history_context`` es un resumen textual de turnos previos (sin el mensaje actual).
     """
+    ctx = (history_context or "").strip()
+    if ctx:
+        prompt = (
+            "Historial reciente de la sesión (el último mensaje del usuario va aparte):\n"
+            f"{ctx}\n\n"
+            f'Mensaje actual del usuario:\n"""{user_text}"""'
+        )
+    else:
+        prompt = f'Mensaje del usuario:\n"""{user_text}"""'
+
     raw = reasoning_brain.generate_response(
-        prompt=f'Mensaje del usuario:\n"""{user_text}"""',
+        prompt=prompt,
         system_prompt=_ROUTER_SYSTEM_PROMPT,
+        echo_metrics_console=echo_metrics_console,
     )
-    data = _extract_json_object(raw)
-    return _normalize_decision(data)
+    _LOG.debug("Router salida cruda LLM (%d chars): %s", len(raw), raw)
+
+    try:
+        data = _extract_json_object(raw)
+    except ValueError as exc:
+        _LOG.exception("Router JSON inválido: %s", exc)
+        raise
+
+    _LOG.info("Router JSON parseado: %s", json.dumps(data, ensure_ascii=False))
+
+    decision = _normalize_decision(data)
+    _LOG.info(
+        "Router decisión normalizada: intent=%s tool=%s command=%s reason=%s",
+        decision.intent.value,
+        decision.tool,
+        decision.command,
+        decision.reason,
+    )
+    return decision

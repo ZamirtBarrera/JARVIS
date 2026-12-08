@@ -77,14 +77,14 @@ chroma/
 .chroma/
 *.sqlite3-journal
 
-# Modelos o caches de voz pesados (descomenta si aplica)
-# models/
-# whisper_cache/
-# piper_voices/
+# Modelos Piper (pesados; se pueden regenerar con download_voices)
+voices/piper/*
+!voices/piper/.gitkeep
 
 # --- Logs y temporales ---
 *.log
-logs/
+logs/*
+!logs/.gitkeep
 tmp/
 temp/
 *.tmp
